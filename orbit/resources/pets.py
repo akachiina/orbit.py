@@ -39,14 +39,15 @@ class PetResource:
         data = await self._http.get_pet(pet_id)
         return Pet.from_data(data)
 
-    async def create(self, name: str, pet_type: str) -> dict[str, Any]:
+    async def create(self, name: str, species: str) -> dict[str, Any]:
         """Create a new pet.
 
         Args:
             name: Pet name.
-            pet_type: Pet type.
+            species: One of terrinha, luninha, martinho, jupito,
+                saturnito or solzinho.
         """
-        return await self._http.create_pet(name, pet_type)
+        return await self._http.create_pet(name, species)
 
     async def delete(self, pet_id: str) -> dict[str, Any]:
         """Delete a pet.

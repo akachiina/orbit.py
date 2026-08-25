@@ -19,13 +19,19 @@ class KeysResource:
         """Fetch E2E encryption keys."""
         return await self._http.get_keys()
 
-    async def upload(self, key: str) -> dict[str, Any]:
-        """Upload an encryption key.
+    async def upload(
+        self, public_key: str, encrypted_private_key: str, iv: str
+    ) -> dict[str, Any]:
+        """Upload an E2E key bundle.
 
         Args:
-            key: The key data.
+            public_key: Base64-encoded public key.
+            encrypted_private_key: Private key encrypted client-side.
+            iv: Initialization vector used for encryption.
         """
-        return await self._http.upload_key(key)
+        return await self._http.upload_key(
+            public_key, encrypted_private_key, iv
+        )
 
     async def restore(self) -> dict[str, Any]:
         """Restore keys from server."""
@@ -39,11 +45,16 @@ class KeysResource:
         """
         return await self._http.get_bulk_keys(user_ids)
 
-    async def upload_pair(self, public_key: str, private_key: str) -> dict[str, Any]:
+    async def upload_pair(
+        self, public_key: str, encrypted_private_key: str, iv: str = ""
+    ) -> dict[str, Any]:
         """Upload a pair of encryption keys.
 
         Args:
             public_key: Base64-encoded public key.
-            private_key: Base64-encoded private key.
+            encrypted_private_key: Private key encrypted client-side.
+            iv: Initialization vector used for encryption.
         """
-        return await self._http.upload_key_pair(public_key, private_key)
+        return await self._http.upload_key_pair(
+            public_key, encrypted_private_key, iv
+        )

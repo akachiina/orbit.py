@@ -31,17 +31,19 @@ class StatusResource:
 
     async def create(
         self,
-        content: str,
+        content: str = "",
         *,
-        media_type: Union[StatusMediaType, str] = StatusMediaType.TEXT,
-        media_url: str | None = None,
+        media_type: Union[StatusMediaType, str],
+        media_url: str,
     ) -> dict[str, Any]:
         """Create a new status/story (called "Echo" in the app).
 
+        The API rejects text-only statuses; media is always required.
+
         Args:
-            content: Status content.
-            media_type: Content type (text, image, video).
-            media_url: Media URL required when media_type is image/video.
+            content: Optional caption.
+            media_type: Content type (image, video or audio).
+            media_url: CDN URL of the uploaded media.
         """
         mt = media_type.value if isinstance(media_type, StatusMediaType) else media_type
         return await self._http.create_status(

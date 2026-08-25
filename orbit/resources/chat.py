@@ -175,13 +175,16 @@ class ChatResource:
             conversation_id, message_id
         )
 
-    async def unpin_message(self, conversation_id: str) -> dict[str, Any]:
-        """Unpin the message in a conversation.
+    async def unpin_message(self, conversation_id: str, message_id: str) -> dict[str, Any]:
+        """Unpin a pinned message in a conversation.
 
         Args:
             conversation_id: The conversation ID.
+            message_id: The message ID to unpin (required by the server).
         """
-        return await self._http.unpin_message_in_conversation(conversation_id)
+        return await self._http.unpin_message_in_conversation(
+            conversation_id, message_id
+        )
 
     # --- Messages ---
 

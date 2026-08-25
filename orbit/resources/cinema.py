@@ -47,13 +47,13 @@ class CinemaResource:
         return await self._http.delete_cinema_room(cinema_id)
 
     async def update(
-        self, cinema_id: str, name: str = "", description: str = ""
+        self, cinema_id: str, name: str, description: str = ""
     ) -> dict[str, Any]:
         """Update a cinema room.
 
         Args:
             cinema_id: The cinema room ID.
-            name: New name.
+            name: New name (required by the server).
             description: New description.
         """
         return await self._http.update_cinema_room(cinema_id, name, description)

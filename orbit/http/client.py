@@ -25,7 +25,9 @@ class HTTPClient:
 
     Args:
         private_key: Ed25519 private key for request signing.
-        base_url: API server base URL. Defaults to the test server.
+        base_url: API server base URL. Defaults to production
+            (``https://api.redeorbit.com``); pass ``DEV_BASE_URL`` for the
+            developer test server.
     """
 
     def __init__(
@@ -441,7 +443,7 @@ class HTTPClient:
         """
         return await self.request(
             self._route("POST", "/posts/repost"),
-            json={"postId": str(post_id), "caption": caption},
+            json={"original_post_id": str(post_id), "caption": caption},
         )
 
     async def bookmark_post(self, post_id: int | str) -> dict[str, Any]:
@@ -1029,24 +1031,28 @@ class HTTPClient:
 
     async def create_status(
         self,
-        content: str,
+        content: str = "",
         *,
-        media_type: str = "text",
-        media_url: str | None = None,
+        media_type: str,
+        media_url: str,
     ) -> dict[str, Any]:
-        """Create a new status/story (called "Echo" in the app).
+        """Create a status/story with media (text-only is rejected by the API).
 
         Args:
-            content: Status content.
-            media_type: Content type (text, image, video).
-            media_url: Media URL required when media_type is image/video.
+            content: Optional caption for the status.
+            media_type: One of image, audio or video.
+            media_url: CDN URL of the uploaded media.
         """
-        payload: dict[str, Any] = {"content": content, "media_type": media_type}
-        if media_url:
-            payload["media_url"] = media_url
+        if media_type not in ("image", "audio", "video"):
+            raise ValueError("media_type must be image, audio or video")
+        payload: dict[str, Any] = {
+            "media_type": media_type,
+            "media_url": media_url,
+        }
+        if content:
+            payload["content"] = content
         return await self.request(
-            self._route("POST", "/status/create"),
-            json=payload,
+            self._route("POST", "/status/create"), json=payload
         )
 
     async def delete_status(self, status_id: str) -> dict[str, Any]:
@@ -1289,22 +1295,20 @@ class HTTPClient:
         """
         return await self.request(
             self._route("POST", "/cinema/delete"),
-            json={"cinemaId": cinema_id},
+            json={"roomId": cinema_id},
         )
 
     async def update_cinema_room(
-        self, cinema_id: str, name: str = "", description: str = ""
+        self, cinema_id: str, name: str, description: str = ""
     ) -> dict[str, Any]:
         """Update a cinema room.
 
         Args:
             cinema_id: The cinema room ID.
-            name: New name.
+            name: New name (required by the server).
             description: New description.
         """
-        payload: dict[str, Any] = {"cinemaId": cinema_id}
-        if name:
-            payload["name"] = name
+        payload: dict[str, Any] = {"roomId": cinema_id, "name": name}
         if description:
             payload["description"] = description
         return await self.request(
@@ -1319,7 +1323,7 @@ class HTTPClient:
         """
         return await self.request(
             self._route("POST", "/cinema/join"),
-            json={"cinemaId": cinema_id},
+            json={"roomId": cinema_id},
         )
 
     async def leave_cinema(self, cinema_id: str) -> dict[str, Any]:
@@ -1330,7 +1334,7 @@ class HTTPClient:
         """
         return await self.request(
             self._route("POST", "/cinema/leave"),
-            json={"cinemaId": cinema_id},
+            json={"roomId": cinema_id},
         )
 
     async def report_cinema(
@@ -1344,7 +1348,7 @@ class HTTPClient:
         """
         return await self.request(
             self._route("POST", "/cinema/report"),
-            json={"cinemaId": cinema_id, "reason": reason},
+            json={"roomId": cinema_id, "reason": reason},
         )
 
     async def get_cinema_admins(self, cinema_id: str) -> list[Any]:
@@ -1355,7 +1359,7 @@ class HTTPClient:
         """
         return await self.request(
             self._route("POST", "/cinema/admins-info"),
-            json={"cinemaId": cinema_id},
+            json={"roomId": cinema_id},
         )
 
     async def add_cinema_admin(
@@ -1369,7 +1373,7 @@ class HTTPClient:
         """
         return await self.request(
             self._route("POST", "/cinema/admin/add"),
-            json={"cinemaId": cinema_id, "userId": user_id},
+            json={"roomId": cinema_id, "userId": user_id},
         )
 
     async def remove_cinema_admin(
@@ -1383,7 +1387,7 @@ class HTTPClient:
         """
         return await self.request(
             self._route("POST", "/cinema/admin/remove"),
-            json={"cinemaId": cinema_id, "userId": user_id},
+            json={"roomId": cinema_id, "userId": user_id},
         )
 
     # --- Pets ---
@@ -1402,16 +1406,17 @@ class HTTPClient:
             self._route("GET", "/pets/get"), params={"petId": pet_id}
         )
 
-    async def create_pet(self, name: str, pet_type: str) -> dict[str, Any]:
+    async def create_pet(self, name: str, species: str) -> dict[str, Any]:
         """Create a new pet.
 
         Args:
             name: Pet name.
-            pet_type: Pet type.
+            species: One of terrinha, luninha, martinho, jupito,
+                saturnito or solzinho (validated by the server).
         """
         return await self.request(
             self._route("POST", "/pets/create"),
-            json={"name": name, "type": pet_type},
+            json={"name": name, "species": species},
         )
 
     async def delete_pet(self, pet_id: str) -> dict[str, Any]:
@@ -1507,7 +1512,7 @@ class HTTPClient:
         """
         return await self.request(
             self._route("POST", "/pets/remove-caregiver"),
-            json={"petId": pet_id, "userId": user_id},
+            json={"petId": pet_id, "caregiverId": user_id},
         )
 
     # --- Games ---
@@ -1581,14 +1586,23 @@ class HTTPClient:
         """Fetch E2E encryption keys."""
         return await self.request(self._route("GET", "/keys/restore"))
 
-    async def upload_key(self, key: str) -> dict[str, Any]:
-        """Upload an encryption key.
+    async def upload_key(
+        self, public_key: str, encrypted_private_key: str, iv: str
+    ) -> dict[str, Any]:
+        """Upload an E2E key bundle.
 
         Args:
-            key: The key data.
+            public_key: Base64-encoded public key.
+            encrypted_private_key: Private key encrypted client-side.
+            iv: Initialization vector used for encryption.
         """
         return await self.request(
-            self._route("POST", "/keys/upload"), json={"key": key}
+            self._route("POST", "/keys/upload"),
+            json={
+                "publicKey": public_key,
+                "encryptedPrivateKey": encrypted_private_key,
+                "iv": iv,
+            },
         )
 
     async def restore_keys(self) -> dict[str, Any]:
@@ -1603,7 +1617,7 @@ class HTTPClient:
         """
         return await self.request(
             self._route("POST", "/keys/get-bulk"),
-            json={"userIds": user_ids},
+            json={"uids": user_ids},
         )
 
     # --- Sessions ---
@@ -1800,7 +1814,7 @@ class HTTPClient:
         """
         return await self.request(
             self._route("POST", "/store/gift"),
-            json={"itemId": item_id, "userId": user_id},
+            json={"itemId": item_id, "recipientId": user_id},
         )
 
     # --- Chat ---
@@ -1827,40 +1841,6 @@ class HTTPClient:
         return await self.request(
             self._route("POST", "/messages/get"),
             json={"conversationId": conversation_id, "limit": limit},
-        )
-
-    async def send_message(
-        self,
-        recipient_id: str,
-        content: str,
-        *,
-        message_type: str = "text",
-    ) -> dict[str, Any]:
-        """Send a message to a user.
-
-        Args:
-            recipient_id: The recipient's user ID.
-            content: Message content.
-            message_type: Message type (default 'text').
-        """
-        return await self.request(
-            self._route("POST", "/conversations/send"),
-            json={
-                "recipientId": recipient_id,
-                "content": content,
-                "type": message_type,
-            },
-        )
-
-    async def send_typing(self, conversation_id: str) -> dict[str, Any]:
-        """Send a typing indicator to a conversation.
-
-        Args:
-            conversation_id: The ID of the conversation.
-        """
-        return await self.request(
-            self._route("POST", "/conversations/typing"),
-            json={"conversationId": conversation_id},
         )
 
     async def get_chat_secret(self) -> dict[str, Any]:
@@ -2005,15 +1985,19 @@ class HTTPClient:
             json={"conversationId": conversation_id},
         )
 
-    async def delete_conversation(self, conversation_id: str) -> dict[str, Any]:
+    async def delete_conversation(
+        self, conversation_id: str, scope: str = "me"
+    ) -> dict[str, Any]:
         """Delete a conversation.
 
         Args:
             conversation_id: The conversation ID.
+            scope: Deletion scope sent alongside the ID ("me" deletes
+                only for this account).
         """
         return await self.request(
             self._route("POST", "/conversations/delete"),
-            json={"conversationId": conversation_id},
+            json={"conversationId": conversation_id, "scope": scope},
         )
 
     async def pin_message_in_conversation(
@@ -2031,16 +2015,17 @@ class HTTPClient:
         )
 
     async def unpin_message_in_conversation(
-        self, conversation_id: str
+        self, conversation_id: str, message_id: str
     ) -> dict[str, Any]:
-        """Unpin the message in a conversation.
+        """Unpin a pinned message in a conversation.
 
         Args:
             conversation_id: The conversation ID.
+            message_id: The message ID to unpin (required by the server).
         """
         return await self.request(
             self._route("POST", "/conversations/unpin-message"),
-            json={"conversationId": conversation_id},
+            json={"conversationId": conversation_id, "messageId": message_id},
         )
 
     async def get_public_conversations(self) -> list[Any]:
@@ -2144,9 +2129,10 @@ class HTTPClient:
         """
         payload: dict[str, Any] = {
             "conversationId": conversation_id,
-            "content": content,
-            "type": message_type,
+            "text": content,
         }
+        if message_type != "text":
+            payload["type"] = message_type
         if reply_to_message_id:
             payload["replyToMessageId"] = reply_to_message_id
         return await self.request(
@@ -2164,7 +2150,7 @@ class HTTPClient:
         """
         return await self.request(
             self._route("POST", "/messages/edit"),
-            json={"messageId": message_id, "content": content},
+            json={"messageId": message_id, "newText": content},
         )
 
     async def delete_message(self, message_id: str) -> dict[str, Any]:
@@ -2746,9 +2732,15 @@ class HTTPClient:
         """Reactivate a deactivated account."""
         return await self.request(self._route("POST", "/users/reactivate"), json={})
 
-    async def verify_age_token(self) -> dict[str, Any]:
-        """Verify age verification token."""
-        return await self.request(self._route("GET", "/users/verify/age-token"))
+    async def verify_age_token(self, token: str) -> dict[str, Any]:
+        """Verify an age verification token.
+
+        Args:
+            token: Age verification token issued by the web flow.
+        """
+        return await self.request(
+            self._route("POST", "/users/verify/age-token"), json={"token": token}
+        )
 
     # --- Comments (extended) ---
 
@@ -2821,14 +2813,30 @@ class HTTPClient:
     # --- Shorts (extended) ---
 
     async def create_short(self, file_path: str, caption: str = "") -> dict[str, Any]:
-        """Upload/create a new short video.
+        """Create a short from a video file.
+
+        Uploads the file to ``/upload/video`` first and then registers the
+        short with the resulting CDN URL (the create endpoint does not
+        accept multipart data).
 
         Args:
             file_path: Path to the video file.
             caption: Optional caption.
         """
-        extra = {"caption": caption} if caption else None
-        return await self._upload_file(file_path, "/shorts/create", extra_fields=extra)
+        uploaded = await self.upload_file(file_path, "video")
+        video_url = (
+            uploaded.get("publicUrl")
+            if isinstance(uploaded, dict)
+            else None
+        )
+        if not video_url:
+            raise HTTPException(400, f"Video upload failed: {uploaded}")
+        payload: dict[str, Any] = {"video_url": video_url}
+        if caption:
+            payload["caption"] = caption
+        return await self.request(
+            self._route("POST", "/shorts/create"), json=payload
+        )
 
     async def delete_short(self, short_id: str) -> dict[str, Any]:
         """Delete a short.
@@ -3020,16 +3028,23 @@ class HTTPClient:
 
     # --- Keys (extended) ---
 
-    async def upload_key_pair(self, public_key: str, private_key: str) -> dict[str, Any]:
+    async def upload_key_pair(
+        self, public_key: str, encrypted_private_key: str, iv: str = ""
+    ) -> dict[str, Any]:
         """Upload a pair of encryption keys.
 
         Args:
             public_key: Base64-encoded public key.
-            private_key: Base64-encoded private key.
+            encrypted_private_key: Private key encrypted client-side.
+            iv: Initialization vector used for encryption.
         """
         return await self.request(
             self._route("POST", "/keys/upload-pair"),
-            json={"publicKey": public_key, "privateKey": private_key},
+            json={
+                "publicKey": public_key,
+                "encryptedPrivateKey": encrypted_private_key,
+                "iv": iv,
+            },
         )
 
     # --- Testimonials (extended) ---

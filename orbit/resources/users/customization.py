@@ -110,10 +110,10 @@ class CustomizationResource:
         """
         return await self._http.update_global_expiration()
 
-    async def verify_age_token(self) -> dict[str, Any]:
-        """Verify age verification token.
+    async def verify_age_token(self, token: str) -> dict[str, Any]:
+        """Verify an age verification token.
 
-        Returns:
-            API response payload.
+        Args:
+            token: Token issued by the age verification web flow.
         """
-        return await self._http.verify_age_token()
+        return await self._http.verify_age_token(token)
