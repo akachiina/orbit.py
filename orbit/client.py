@@ -3,12 +3,8 @@ from __future__ import annotations
 import json
 import base64
 import logging
-import webbrowser
 from typing import Any, Optional
-from urllib.parse import urlencode, parse_qs
-from http.server import HTTPServer, BaseHTTPRequestHandler
 
-import aiohttp
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from .events import EventDispatcher
@@ -43,12 +39,6 @@ from .resources import (
 )
 
 logger = logging.getLogger("orbit")
-
-# Google Web Client ID from Firebase (extracted from APK)
-GOOGLE_WEB_CLIENT_ID = "851902004339-eutb3qjna953mb1jo6jm4dtrfeqv6k0v.apps.googleusercontent.com"
-GOOGLE_REDIRECT_URI = "http://localhost:8765/callback"
-GOOGLE_SCOPES = "openid email profile"
-
 
 def generate_keypair() -> tuple[Ed25519PrivateKey, str]:
     """Generate an Ed25519 keypair for Orbit authentication.
@@ -155,7 +145,8 @@ class Client(EventDispatcher):
 
     Args:
         private_key: Ed25519 private key. Auto-generated if not provided.
-        base_url: API server URL. Defaults to the test server.
+        base_url: API server URL. Defaults to production
+            (https://api.redeorbit.com); use DEV_BASE_URL for the test server.
             Use :data:`orbit.http.route.DEV_BASE_URL` for production.
     """
 
@@ -213,33 +204,6 @@ class Client(EventDispatcher):
         return cls(private_key_from_bytes(data), base_url=base_url)
 
     # --- Auth ---
-
-    class _OAuthCallbackHandler(BaseHTTPRequestHandler):
-        """Minimal HTTP handler to capture the Google OAuth callback."""
-
-        auth_code: str | None = None
-
-        def do_GET(self) -> None:
-            if "/callback" in self.path:
-                query = parse_qs(self.path.split("?", 1)[1] if "?" in self.path else "")
-                if "code" in query:
-                    Client._OAuthCallbackHandler.auth_code = query["code"][0]
-                    self.send_response(200)
-                    self.send_header("Content-Type", "text/html")
-                    self.end_headers()
-                    self.wfile.write(b"<h1>Login successful!</h1><p>You can close this tab.</p>")
-                else:
-                    error = query.get("error", ["unknown"])[0]
-                    self.send_response(400)
-                    self.send_header("Content-Type", "text/html")
-                    self.end_headers()
-                    self.wfile.write(f"<h1>Error: {error}</h1>".encode())
-            else:
-                self.send_response(404)
-                self.end_headers()
-
-        def log_message(self, format: str, *args: Any) -> None:
-            pass
 
     async def login(self, orbit_token: str) -> User:
         """Login using an existing Orbit JWT token.
@@ -347,44 +311,6 @@ class Client(EventDispatcher):
             "Google OAuth login is not supported. The redirect URI is not "
             "registered in the Google Cloud Console for this Client ID."
         )
-        params = {
-            "client_id": GOOGLE_WEB_CLIENT_ID,
-            "redirect_uri": GOOGLE_REDIRECT_URI,
-            "response_type": "code",
-            "scope": GOOGLE_SCOPES,
-            "access_type": "offline",
-            "prompt": "consent",
-        }
-        auth_url = "https://accounts.google.com/o/oauth2/v2/auth?" + urlencode(params)
-        logger.info("Opening browser for Google login...")
-        webbrowser.open(auth_url)
-
-        Client._OAuthCallbackHandler.auth_code = None
-        server = HTTPServer(("localhost", 8765), Client._OAuthCallbackHandler)
-        server.timeout = 120
-
-        logger.info("Waiting for Google authorization...")
-        while Client._OAuthCallbackHandler.auth_code is None:
-            server.handle_request()
-
-        auth_code = Client._OAuthCallbackHandler.auth_code
-        server.server_close()
-
-        if not auth_code:
-            raise AuthError(code="GOOGLE_AUTH", message="Failed to get authorization code from Google")
-
-        token_data = await self._exchange_code(auth_code)
-        id_token = token_data.get("id_token", "")
-        claims = _parse_firebase_token(id_token)
-
-        return await self.login_with_firebase(
-            id_token,
-            uid=claims.get("sub", ""),
-            name=claims.get("name", ""),
-            email=claims.get("email", ""),
-            photo_url=claims.get("picture", ""),
-            provider="google.com",
-        )
 
     async def login_with_firebase(
         self,
@@ -435,34 +361,6 @@ class Client(EventDispatcher):
         self._me = User.from_data(data)
         await self.dispatch("on_login", self._me)
         return self._me
-
-    async def _exchange_code(self, code: str) -> dict[str, Any]:
-        """Exchange an authorization code for Google tokens.
-
-        Args:
-            code: The OAuth authorization code.
-
-        Returns:
-            Token data including id_token and access_token.
-
-        Raises:
-            AuthError: If the exchange fails.
-        """
-        async with aiohttp.ClientSession() as session:
-            async with session.post(
-                "https://oauth2.googleapis.com/token",
-                data={
-                    "code": code,
-                    "client_id": GOOGLE_WEB_CLIENT_ID,
-                    "client_secret": "",
-                    "redirect_uri": GOOGLE_REDIRECT_URI,
-                    "grant_type": "authorization_code",
-                },
-            ) as resp:
-                if resp.status != 200:
-                    error = await resp.text()
-                    raise AuthError(code="TOKEN_EXCHANGE", message=f"Token exchange failed: {error}")
-                return await resp.json()
 
     @property
     def user(self) -> Optional[User]:
