@@ -44,12 +44,16 @@ class NotificationResource:
         """
         return await self._http.mark_notifications_read(ids)
 
-    async def mark_all_read(self) -> dict[str, Any]:
-        """Mark all unread notifications as read."""
+    async def mark_all_read(self, max_pages: int = 20) -> dict[str, Any]:
+        """Mark all unread notifications as read.
+
+        Args:
+            max_pages: Safety cap for the pagination loop.
+        """
         from ..models.notification import Notification
         page = 1
         all_unread_ids: list[str] = []
-        while True:
+        while page <= max_pages:
             data = await self._http.get_notifications(limit=100, page=page, filter="all")
             if not data:
                 break

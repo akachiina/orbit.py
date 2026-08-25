@@ -125,6 +125,8 @@ class WebSocketClient:
         Starts a background task that maintains the connection
         and dispatches events.
         """
+        if self._task and not self._task.done():
+            return
         self._running = True
         self._task = asyncio.create_task(self._run())
 
