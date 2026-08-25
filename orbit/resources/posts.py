@@ -76,11 +76,7 @@ class PostResource:
         return Post.from_data(data)
 
     async def delete(self, post_id: int | str) -> dict[str, Any]:
-        """Delete a post.
-
-        Args:
-            post_id: The post ID to delete.
-        """
+        """Delete a post."""
         return await self._http.delete_post(post_id)
 
     async def repost(self, post_id: int | str, caption: str = "") -> Post:
@@ -98,11 +94,7 @@ class PostResource:
         return Post.from_data(data)
 
     async def bookmark(self, post_id: int | str) -> dict[str, Any]:
-        """Bookmark/save a post.
-
-        Args:
-            post_id: The post ID to bookmark.
-        """
+        """Bookmark/save a post."""
         return await self._http.bookmark_post(post_id)
 
     async def get_comments(self, post_id: int | str) -> list[Comment]:
@@ -121,38 +113,19 @@ class PostResource:
     async def create_comment(
         self, post_id: int | str, content: str, *, parent_id: Optional[str] = None
     ) -> dict[str, Any]:
-        """Create a comment on a post.
-
-        Args:
-            post_id: The post ID to comment on.
-            content: The comment text.
-            parent_id: Optional parent comment ID for threaded replies.
-        """
+        """Create a comment on a post."""
         return await self._http.create_comment(post_id, content, parent_id=parent_id)
 
     async def delete_comment(self, comment_id: str) -> dict[str, Any]:
-        """Delete a comment.
-
-        Args:
-            comment_id: The comment ID to delete.
-        """
+        """Delete a comment."""
         return await self._http.delete_comment(comment_id)
 
     async def edit_comment(self, comment_id: str, content: str) -> dict[str, Any]:
-        """Edit a comment.
-
-        Args:
-            comment_id: The comment ID to edit.
-            content: New comment content.
-        """
+        """Edit a comment."""
         return await self._http.edit_comment(comment_id, content)
 
     async def pin_comment(self, comment_id: str) -> dict[str, Any]:
-        """Pin a comment on a post.
-
-        Args:
-            comment_id: The comment ID to pin.
-        """
+        """Pin a comment on a post."""
         return await self._http.pin_comment(comment_id)
 
     async def get_reactions(
@@ -174,24 +147,13 @@ class PostResource:
     async def add_reaction(
         self, entity_id: int | str, reaction_type: str, entity_type: str = "post"
     ) -> dict[str, Any]:
-        """Add a reaction to a post or comment.
-
-        Args:
-            entity_id: The post or comment ID.
-            reaction_type: Reaction type (e.g. 'love', 'like', 'haha').
-            entity_type: Either 'post' or 'comment'.
-        """
+        """Add a reaction to a post or comment."""
         return await self._http.add_reaction(entity_id, reaction_type, entity_type)
 
     async def remove_reaction(
         self, entity_id: int | str, entity_type: str = "post"
     ) -> dict[str, Any]:
-        """Remove a reaction from a post or comment.
-
-        Args:
-            entity_id: The post or comment ID.
-            entity_type: Either 'post' or 'comment'.
-        """
+        """Remove a reaction from a post or comment."""
         return await self._http.remove_reaction(entity_id, entity_type)
 
     # --- Extended ---
@@ -199,13 +161,7 @@ class PostResource:
     async def edit(
         self, post_id: int | str, *, content: str = "", caption: str = ""
     ) -> dict[str, Any]:
-        """Edit a post.
-
-        Args:
-            post_id: The post ID to edit.
-            content: New content.
-            caption: New caption.
-        """
+        """Edit a post."""
         return await self._http.edit_post(post_id, content=content, caption=caption)
 
     async def create_poll(
@@ -215,40 +171,21 @@ class PostResource:
         *,
         expires_at: str | None = None,
     ) -> dict[str, Any]:
-        """Create a post with a poll.
-
-        Args:
-            content: Post text content.
-            options: List of poll option strings.
-            expires_at: Optional expiration timestamp.
-        """
+        """Create a post with a poll."""
         return await self._http.create_poll_post(
             content, options, expires_at=expires_at
         )
 
     async def vote_poll(self, poll_id: str, option_id: str) -> dict[str, Any]:
-        """Vote on a poll.
-
-        Args:
-            poll_id: The poll ID.
-            option_id: The option ID to vote for.
-        """
+        """Vote on a poll."""
         return await self._http.vote_poll(poll_id, option_id)
 
     async def pin(self, post_id: int | str) -> dict[str, Any]:
-        """Pin a post to profile.
-
-        Args:
-            post_id: The post ID to pin.
-        """
+        """Pin a post to profile."""
         return await self._http.pin_post(post_id)
 
     async def toggle_favorite(self, post_id: int | str) -> dict[str, Any]:
-        """Toggle a post as favorite (save/unsave).
-
-        Args:
-            post_id: The post ID.
-        """
+        """Toggle a post as favorite (save/unsave)."""
         return await self._http.toggle_favorite(post_id)
 
     async def get_favorites(self) -> list[Post]:
@@ -264,13 +201,7 @@ class PostResource:
     async def report(
         self, post_id: int | str, reason: str, description: str = ""
     ) -> dict[str, Any]:
-        """Report a post.
-
-        Args:
-            post_id: The post ID to report.
-            reason: Report reason.
-            description: Optional detailed description.
-        """
+        """Report a post."""
         return await self._http.report_post(post_id, reason, description)
 
     async def get_user_posts(self, user_id: str) -> list[Post]:
@@ -287,11 +218,7 @@ class PostResource:
         return [Post.from_data(p) for p in data]
 
     async def get_poll_voters(self, poll_id: str) -> list[Any]:
-        """Fetch voters of a poll.
-
-        Args:
-            poll_id: The poll ID.
-        """
+        """Fetch voters of a poll."""
         return await self._http.get_poll_voters(poll_id)
 
     async def toggle_reaction(
@@ -300,19 +227,9 @@ class PostResource:
         reaction_type: str,
         entity_type: str = "post",
     ) -> dict[str, Any]:
-        """Toggle a reaction (add if not present, remove if present).
-
-        Args:
-            entity_id: The post or comment ID.
-            reaction_type: Reaction type (e.g. 'love', 'like', 'haha').
-            entity_type: Either 'post' or 'comment'.
-        """
+        """Toggle a reaction (add if not present, remove if present)."""
         return await self._http.toggle_reaction(entity_id, reaction_type, entity_type)
 
     async def get_feed(self, page: int = 1) -> list[Any]:
-        """Fetch the main feed.
-
-        Args:
-            page: Page number (1-indexed).
-        """
+        """Fetch the main feed."""
         return await self._http.get_feed(page=page)

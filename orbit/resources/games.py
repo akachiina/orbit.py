@@ -26,12 +26,7 @@ class GameResource:
     async def submit_score(
         self, game_id: str, score: int
     ) -> dict[str, Any]:
-        """Submit a game score.
-
-        Args:
-            game_id: The game ID.
-            score: The score to submit.
-        """
+        """Submit a game score."""
         return await self._http.submit_game_score(game_id, score)
 
     async def get_missions(self) -> list[dict[str, Any]]:
@@ -39,9 +34,5 @@ class GameResource:
         return await self._http.get_missions()
 
     async def claim_mission(self, mission_id: str) -> dict[str, Any]:
-        """Claim a mission reward.
-
-        Args:
-            mission_id: The mission ID.
-        """
+        """Claim a mission reward."""
         return await self._http.claim_mission(mission_id)

@@ -20,19 +20,11 @@ class AuthResource:
         return await self._http.logout()
 
     async def set_pin(self, pin: str) -> dict[str, Any]:
-        """Set a PIN for the account.
-
-        Args:
-            pin: The PIN to set.
-        """
+        """Set a PIN for the account."""
         return await self._http.set_pin(pin)
 
     async def verify_pin(self, pin: str) -> dict[str, Any]:
-        """Verify the account PIN.
-
-        Args:
-            pin: The PIN to verify.
-        """
+        """Verify the account PIN."""
         return await self._http.verify_pin(pin)
 
     async def generate_custom_token(self) -> dict[str, Any]:

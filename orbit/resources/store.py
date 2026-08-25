@@ -41,28 +41,15 @@ class StoreResource:
         return [StoreItem.from_data(i) for i in data]
 
     async def buy(self, item_id: str) -> dict[str, Any]:
-        """Buy a store item.
-
-        Args:
-            item_id: The item ID to buy.
-        """
+        """Buy a store item."""
         return await self._http.buy_store_item(item_id)
 
     async def gift(self, item_id: str, user_id: str) -> dict[str, Any]:
-        """Gift a store item to a user.
-
-        Args:
-            item_id: The item ID to gift.
-            user_id: The recipient's user ID.
-        """
+        """Gift a store item to a user."""
         return await self._http.gift_store_item(item_id, user_id)
 
     async def buy_collection(self, collection_id: str) -> dict[str, Any]:
-        """Buy a store collection.
-
-        Args:
-            collection_id: The collection ID.
-        """
+        """Buy a store collection."""
         return await self._http.buy_collection(collection_id)
 
     async def buy_comets(self) -> dict[str, Any]:
@@ -70,10 +57,5 @@ class StoreResource:
         return await self._http.buy_comets()
 
     async def gift_iap(self, item_id: str, user_id: str) -> dict[str, Any]:
-        """Gift an item via in-app purchase.
-
-        Args:
-            item_id: The item ID.
-            user_id: The recipient's user ID.
-        """
+        """Gift an item via in-app purchase."""
         return await self._http.gift_iap(item_id, user_id)

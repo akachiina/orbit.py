@@ -73,3 +73,33 @@ def get_media_url(media_id: str | None, *, cdn_base: str = "https://cdn.redeorbi
     if media_id.startswith("http"):
         return media_id
     return f"{cdn_base}/{media_id}"
+
+
+def decode_jwt_payload(token: str) -> dict[str, Any]:
+    """Decode a JWT payload without verifying the signature.
+
+    The signature is not checked here; tokens must already have been
+    validated by a trusted flow.
+
+    Args:
+        token: Compact JWT string (header.payload.signature).
+
+    Returns:
+        Decoded payload dictionary.
+
+    Raises:
+        ValueError: If the token is not a valid 3-part JWT.
+    """
+    import base64
+    import json
+
+    parts = token.split(".")
+    if len(parts) != 3:
+        raise ValueError("Invalid JWT format")
+
+    payload_b64 = parts[1]
+    padding = 4 - len(payload_b64) % 4
+    if padding != 4:
+        payload_b64 += "=" * padding
+
+    return json.loads(base64.urlsafe_b64decode(payload_b64))

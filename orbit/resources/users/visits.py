@@ -21,28 +21,13 @@ class VisitsResource:
         self._http = http
 
     async def get_visitors(self) -> list[dict[str, Any]]:
-        """Get profile visitors.
-
-        Returns:
-            List of visit records.
-        """
+        """Get profile visitors."""
         return await self._http.get_visits()
 
     async def register(self, visited_user_id: str) -> dict[str, Any]:
-        """Register a profile visit.
-
-        Args:
-            visited_user_id: The ID of the user whose profile was visited.
-
-        Returns:
-            API response payload.
-        """
+        """Register a profile visit."""
         return await self._http.register_visit(visited_user_id)
 
     async def clear(self) -> dict[str, Any]:
-        """Clear visit history.
-
-        Returns:
-            API response payload.
-        """
+        """Clear visit history."""
         return await self._http.clear_visits()

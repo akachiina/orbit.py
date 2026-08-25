@@ -50,81 +50,46 @@ class StatusResource:
             content, media_type=mt, media_url=media_url
         )
 
-    async def delete(self, status_id: str) -> dict[str, Any]:
-        """Delete a status.
+    async def get_replies(self, comment_id: str) -> list[Any]:
+        """Get replies to a status comment."""
+        return await self._http.get_status_replies(comment_id)
 
-        Args:
-            status_id: The status ID.
-        """
+    async def delete(self, status_id: str) -> dict[str, Any]:
+        """Delete a status."""
         return await self._http.delete_status(status_id)
 
     async def mark_viewed(self, status_id: str) -> dict[str, Any]:
-        """Mark a status as viewed.
-
-        Args:
-            status_id: The status ID.
-        """
+        """Mark a status as viewed."""
         return await self._http.mark_status_viewed(status_id)
 
     async def get_viewers(self, status_id: str) -> list[dict[str, Any]]:
-        """Get viewers of a status.
-
-        Args:
-            status_id: The status ID.
-        """
+        """Get viewers of a status."""
         return await self._http.get_status_viewers(status_id)
 
     async def report(self, status_id: str, reason: str) -> dict[str, Any]:
-        """Report a status.
-
-        Args:
-            status_id: The status ID.
-            reason: Report reason.
-        """
+        """Report a status."""
         return await self._http.report_status(status_id, reason)
 
     async def toggle_reaction(
-        self, status_id: str, emoji: str
+        self, status_id: str, reaction_type: str = "like"
     ) -> dict[str, Any]:
-        """Toggle a reaction on a status.
-
-        Args:
-            status_id: The status ID.
-            emoji: The emoji reaction.
-        """
-        return await self._http.toggle_status_reaction(status_id, emoji)
+        """Toggle a reaction on a status."""
+        return await self._http.toggle_status_reaction(status_id, reaction_type)
 
     async def get_reactions(self, status_id: str) -> list[dict[str, Any]]:
-        """Get reactions on a status.
-
-        Args:
-            status_id: The status ID.
-        """
+        """Get reactions on a status."""
         return await self._http.get_status_reactions(status_id)
 
     async def add_comment(
         self, status_id: str, content: str
     ) -> dict[str, Any]:
-        """Add a comment to a status.
-
-        Args:
-            status_id: The status ID.
-            content: Comment text.
-        """
+        """Add a comment to a status."""
         return await self._http.add_status_comment(status_id, content)
 
     async def delete_comment(self, comment_id: str) -> dict[str, Any]:
-        """Delete a status comment.
-
-        Args:
-            comment_id: The comment ID.
-        """
+        """Delete a status comment."""
         return await self._http.delete_status_comment(comment_id)
 
     async def get_comments(self, status_id: str) -> list[dict[str, Any]]:
-        """Get comments on a status.
-
-        Args:
-            status_id: The status ID.
-        """
+        """Get comments on a status."""
         return await self._http.get_status_comments(status_id)

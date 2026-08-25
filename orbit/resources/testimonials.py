@@ -17,22 +17,13 @@ class TestimonialResource:
         self._http = http
 
     async def create(
-        self, content: str, user_id: str
+        self, recipient_username: str, message: str
     ) -> dict[str, Any]:
-        """Create a testimonial for a user.
-
-        Args:
-            content: Testimonial text.
-            user_id: The target user's ID.
-        """
-        return await self._http.create_testimonial(content, user_id)
+        """Create a testimonial for a user."""
+        return await self._http.create_testimonial(recipient_username, message)
 
     async def delete(self, testimonial_id: str) -> dict[str, Any]:
-        """Delete a testimonial.
-
-        Args:
-            testimonial_id: The testimonial ID.
-        """
+        """Delete a testimonial."""
         return await self._http.delete_testimonial(testimonial_id)
 
     async def get_for_user(self, user_id: str) -> list[Testimonial]:
@@ -79,25 +70,13 @@ class TestimonialResource:
         return [Testimonial.from_data(t) for t in data]
 
     async def approve(self, testimonial_id: str) -> dict[str, Any]:
-        """Approve a pending testimonial.
-
-        Args:
-            testimonial_id: The testimonial ID.
-        """
+        """Approve a pending testimonial."""
         return await self._http.approve_testimonial(testimonial_id)
 
     async def reject(self, testimonial_id: str) -> dict[str, Any]:
-        """Reject a pending testimonial.
-
-        Args:
-            testimonial_id: The testimonial ID.
-        """
+        """Reject a pending testimonial."""
         return await self._http.reject_testimonial(testimonial_id)
 
     async def search_users(self, query: str) -> list[dict[str, Any]]:
-        """Search for users to write a testimonial for.
-
-        Args:
-            query: The search query.
-        """
+        """Search for users to write a testimonial for."""
         return await self._http.search_testimonial_users(query)

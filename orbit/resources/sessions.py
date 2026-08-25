@@ -20,11 +20,7 @@ class SessionsResource:
         return await self._http.get_sessions()
 
     async def revoke(self, session_id: str) -> dict[str, Any]:
-        """Revoke a session.
-
-        Args:
-            session_id: The session ID to revoke.
-        """
+        """Revoke a session."""
         return await self._http.revoke_session(session_id)
 
     async def revoke_all_other(self) -> dict[str, Any]:

@@ -636,12 +636,9 @@ class HTTPClient:
         if not self._token:
             return ""
         try:
-            payload_b64 = self._token.split(".")[1]
-            padding = 4 - len(payload_b64) % 4
-            if padding != 4:
-                payload_b64 += "=" * padding
-            payload = json.loads(base64.urlsafe_b64decode(payload_b64))
-            return payload.get("uid", "")
+            from ..utils.helpers import decode_jwt_payload
+
+            return decode_jwt_payload(self._token).get("uid", "")
         except Exception:
             return ""
 
@@ -1103,17 +1100,18 @@ class HTTPClient:
         )
 
     async def toggle_status_reaction(
-        self, status_id: str, emoji: str
+        self, status_id: str, reaction_type: str = "like"
     ) -> dict[str, Any]:
         """Toggle a reaction on a status.
 
         Args:
             status_id: The status ID.
-            emoji: The emoji reaction.
+            reaction_type: Reaction key sent as ``reactionType``
+                (server rejects other field names).
         """
         return await self.request(
             self._route("POST", "/status/toggle-reaction"),
-            json={"statusId": status_id, "emoji": emoji},
+            json={"statusId": status_id, "reactionType": reaction_type},
         )
 
     async def get_status_reactions(self, status_id: str) -> list[Any]:
@@ -1138,7 +1136,28 @@ class HTTPClient:
         """
         return await self.request(
             self._route("POST", "/status/add-comment"),
-            json={"statusId": status_id, "content": content},
+            json={"statusId": status_id, "commentText": content},
+        )
+
+    async def get_status_replies(self, comment_id: str) -> list[Any]:
+        """Get replies to a status comment.
+
+        Args:
+            comment_id: The parent comment ID.
+        """
+        return await self.request(
+            self._route("GET", "/status/get-replies"),
+            params={"commentId": comment_id},
+        )
+
+    async def get_moderation_keywords(self) -> dict[str, Any]:
+        """Fetch the platform moderation keyword blocklist.
+
+        This user-level endpoint works without admin permissions;
+        ``admin_get_moderation_keywords`` targets the admin copy.
+        """
+        return await self.request(
+            self._route("GET", "/moderation/keywords")
         )
 
     async def delete_status_comment(self, comment_id: str) -> dict[str, Any]:
@@ -1187,17 +1206,18 @@ class HTTPClient:
     # --- Testimonials ---
 
     async def create_testimonial(
-        self, content: str, user_id: str
+        self, recipient_username: str, message: str
     ) -> dict[str, Any]:
         """Create a testimonial for a user.
 
         Args:
-            content: Testimonial text.
-            user_id: The target user's ID.
+            recipient_username: Target user's username (the server
+                resolves the profile from the username).
+            message: Testimonial text.
         """
         return await self.request(
             self._route("POST", "/testimonials/create"),
-            json={"content": content, "userId": user_id},
+            json={"recipientUsername": recipient_username, "message": message},
         )
 
     async def delete_testimonial(self, testimonial_id: str) -> dict[str, Any]:
@@ -1403,7 +1423,7 @@ class HTTPClient:
             pet_id: The pet ID.
         """
         return await self.request(
-            self._route("GET", "/pets/get"), params={"petId": pet_id}
+            self._route("GET", "/pets/get/{pet_id}", pet_id=pet_id)
         )
 
     async def create_pet(self, name: str, species: str) -> dict[str, Any]:
@@ -1426,7 +1446,7 @@ class HTTPClient:
             pet_id: The pet ID.
         """
         return await self.request(
-            self._route("POST", "/pets/delete"), json={"petId": pet_id}
+            self._route("POST", "/pets/delete/{pet_id}", pet_id=pet_id)
         )
 
     async def update_pet(self, pet_id: str, name: str) -> dict[str, Any]:
@@ -1437,8 +1457,8 @@ class HTTPClient:
             name: New name.
         """
         return await self.request(
-            self._route("POST", "/pets/update"),
-            json={"petId": pet_id, "name": name},
+            self._route("POST", "/pets/update/{pet_id}", pet_id=pet_id),
+            json={"name": name},
         )
 
     async def interact_pet(
@@ -1451,22 +1471,23 @@ class HTTPClient:
             action: Interaction action.
         """
         return await self.request(
-            self._route("POST", "/pets/interact"),
-            json={"petId": pet_id, "action": action},
+            self._route("POST", "/pets/interact/{pet_id}", pet_id=pet_id),
+            json={"action": action},
         )
 
     async def buy_pet_accessory(
-        self, pet_id: str, accessory_id: str
+        self, pet_id: str, accessory_id: str, price: float
     ) -> dict[str, Any]:
         """Buy an accessory for a pet.
 
         Args:
             pet_id: The pet ID.
             accessory_id: The accessory item ID.
+            price: Item price (required by the server).
         """
         return await self.request(
-            self._route("POST", "/pets/buy-accessory"),
-            json={"petId": pet_id, "accessoryId": accessory_id},
+            self._route("POST", "/pets/buy-accessory/{pet_id}", pet_id=pet_id),
+            json={"accessoryId": accessory_id, "price": price},
         )
 
     async def invite_pet_caregiver(
@@ -1479,8 +1500,8 @@ class HTTPClient:
             user_id: The user ID to invite.
         """
         return await self.request(
-            self._route("POST", "/pets/invite"),
-            json={"petId": pet_id, "userId": user_id},
+            self._route("POST", "/pets/invite/{pet_id}", pet_id=pet_id),
+            json={"userId": user_id},
         )
 
     async def get_pet_invites(self) -> list[Any]:

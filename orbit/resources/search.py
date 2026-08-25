@@ -16,43 +16,23 @@ class SearchResource:
         self._http = http
 
     async def query(self, search_query: str) -> dict[str, Any]:
-        """Perform a general search across users and posts.
-
-        Args:
-            search_query: The search query string.
-        """
+        """Perform a general search across users and posts."""
         return await self._http.search_general(search_query)
 
     async def user(self, user_id: str) -> dict[str, Any]:
-        """Fetch a user profile by ID via the search endpoint.
-
-        Args:
-            user_id: The user's unique identifier.
-        """
+        """Fetch a user profile by ID via the search endpoint."""
         return await self._http.search_user(user_id)
 
     async def trending_hashtags(self) -> list[Any]:
-        """Get trending hashtags.
-
-        Returns:
-            List of hashtag dictionaries.
-        """
+        """Get trending hashtags."""
         return await self._http.trending_hashtags()
 
     async def music(self, query: str) -> dict[str, Any]:
-        """Search for music via iTunes.
-
-        Args:
-            query: The music search query.
-        """
+        """Search for music via iTunes."""
         return await self._http.search_music(query)
 
     async def get_global_forum_topics(
         self, page: int = 1
     ) -> dict[str, Any]:
-        """Fetch forum topics globally.
-
-        Args:
-            page: Page number (1-indexed).
-        """
+        """Fetch forum topics globally."""
         return await self._http.get_global_forum_topics(page=page)

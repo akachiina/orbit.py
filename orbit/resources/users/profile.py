@@ -57,15 +57,7 @@ class ProfileResource:
         return User.from_data(data)
 
     async def update(self, **fields: Any) -> dict[str, Any]:
-        """Update the current user's profile.
-
-        Args:
-            **fields: Fields to update (e.g. ``name``, ``bio``, ``photo_url``,
-                ``cover_url``, ``gender``, ``birthdate``).
-
-        Returns:
-            API response payload.
-        """
+        """Update the current user's profile."""
         return await self._http.update_user(fields)
 
     async def search(self, query: str) -> list[User]:
@@ -82,28 +74,11 @@ class ProfileResource:
         return [User.from_data(u) for u in data]
 
     async def search_by_username(self, username: str) -> dict[str, Any]:
-        """Fetch a user profile by their username.
-
-        Uses the ``GET /search/user-profile`` endpoint to find a
-        specific user profile.
-
-        Args:
-            username: The username to search for.
-
-        Returns:
-            Raw API response dict with user profile data.
-        """
+        """Fetch a user profile by their username."""
         return await self._http.search_user(username)
 
     async def check_username(self, username: str) -> dict[str, Any]:
-        """Check if a username is available.
-
-        Args:
-            username: The username to check for availability.
-
-        Returns:
-            API response indicating whether the username is available.
-        """
+        """Check if a username is available."""
         return await self._http.check_username(username)
 
     async def get_all(self) -> list[User]:

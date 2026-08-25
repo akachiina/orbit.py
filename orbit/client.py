@@ -93,17 +93,9 @@ def _parse_firebase_token(token: str) -> dict[str, Any]:
     Raises:
         ValueError: If the token is not a valid 3-part JWT.
     """
-    parts = token.split(".")
-    if len(parts) != 3:
-        raise ValueError("Invalid JWT format")
+    from .utils.helpers import decode_jwt_payload
 
-    payload_b64 = parts[1]
-    padding = 4 - len(payload_b64) % 4
-    if padding != 4:
-        payload_b64 += "=" * padding
-
-    payload_bytes = base64.urlsafe_b64decode(payload_b64)
-    return json.loads(payload_bytes)
+    return decode_jwt_payload(token)
 
 
 class Client(EventDispatcher):

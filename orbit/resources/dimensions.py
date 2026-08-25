@@ -33,12 +33,7 @@ class DimensionResource:
     async def report(
         self, dimension_id: str, reason: str
     ) -> dict[str, Any]:
-        """Report a dimension.
-
-        Args:
-            dimension_id: The dimension ID.
-            reason: Report reason.
-        """
+        """Report a dimension."""
         return await self._http.report_dimension(dimension_id, reason)
 
     async def list_paginated(self, offset: int = 0) -> list[Dimension]:

@@ -22,13 +22,7 @@ class KeysResource:
     async def upload(
         self, public_key: str, encrypted_private_key: str, iv: str
     ) -> dict[str, Any]:
-        """Upload an E2E key bundle.
-
-        Args:
-            public_key: Base64-encoded public key.
-            encrypted_private_key: Private key encrypted client-side.
-            iv: Initialization vector used for encryption.
-        """
+        """Upload an E2E key bundle."""
         return await self._http.upload_key(
             public_key, encrypted_private_key, iv
         )
@@ -38,23 +32,13 @@ class KeysResource:
         return await self._http.restore_keys()
 
     async def get_bulk(self, user_ids: list[str]) -> dict[str, Any]:
-        """Fetch encryption keys for multiple users.
-
-        Args:
-            user_ids: List of user IDs.
-        """
+        """Fetch encryption keys for multiple users."""
         return await self._http.get_bulk_keys(user_ids)
 
     async def upload_pair(
         self, public_key: str, encrypted_private_key: str, iv: str = ""
     ) -> dict[str, Any]:
-        """Upload a pair of encryption keys.
-
-        Args:
-            public_key: Base64-encoded public key.
-            encrypted_private_key: Private key encrypted client-side.
-            iv: Initialization vector used for encryption.
-        """
+        """Upload a pair of encryption keys."""
         return await self._http.upload_key_pair(
             public_key, encrypted_private_key, iv
         )

@@ -21,25 +21,11 @@ class ModerationResource:
         self._http = http
 
     async def block(self, user_id: str) -> dict[str, Any]:
-        """Block a user.
-
-        Args:
-            user_id: The user ID to block.
-
-        Returns:
-            API response payload.
-        """
+        """Block a user."""
         return await self._http.block_user(user_id)
 
     async def unblock(self, user_id: str) -> dict[str, Any]:
-        """Unblock a user.
-
-        Args:
-            user_id: The user ID to unblock.
-
-        Returns:
-            API response payload.
-        """
+        """Unblock a user."""
         return await self._http.unblock_user(user_id)
 
     async def get_blocked(self) -> list[User]:
@@ -55,14 +41,5 @@ class ModerationResource:
     async def report(
         self, user_id: str, reason: str, description: str = ""
     ) -> dict[str, Any]:
-        """Report a user.
-
-        Args:
-            user_id: The user ID to report.
-            reason: Report reason (e.g. ``"spam"``, ``"harassment"``).
-            description: Optional detailed description of the issue.
-
-        Returns:
-            API response payload.
-        """
+        """Report a user."""
         return await self._http.report_user(user_id, reason, description)

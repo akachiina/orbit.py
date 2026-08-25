@@ -28,11 +28,7 @@ class ConfigResource:
         return await self._http.get_latest_announcements()
 
     async def get_feed(self, page: int = 1) -> list[Any]:
-        """Fetch the main feed.
-
-        Args:
-            page: Page number (1-indexed).
-        """
+        """Fetch the main feed."""
         return await self._http.get_feed(page=page)
 
     # --- Ads ---
@@ -47,10 +43,11 @@ class ConfigResource:
 
     # --- Support ---
 
-    async def report_bug(self, description: str) -> dict[str, Any]:
-        """Report a bug.
 
-        Args:
-            description: Bug description.
-        """
+    async def get_moderation_keywords(self) -> dict[str, Any]:
+        """Fetch the platform moderation keyword blocklist."""
+        return await self._http.get_moderation_keywords()
+
+    async def report_bug(self, description: str) -> dict[str, Any]:
+        """Report a bug."""
         return await self._http.report_bug(description)

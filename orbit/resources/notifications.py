@@ -37,11 +37,7 @@ class NotificationResource:
         return [Notification.from_data(n) for n in data]
 
     async def mark_read(self, ids: list[str]) -> dict[str, Any]:
-        """Mark specific notifications as read.
-
-        Args:
-            ids: List of notification IDs to mark as read.
-        """
+        """Mark specific notifications as read."""
         return await self._http.mark_notifications_read(ids)
 
     async def mark_all_read(self, max_pages: int = 20) -> dict[str, Any]:
@@ -71,11 +67,7 @@ class NotificationResource:
         return await self._http.get_notification_settings()
 
     async def update_settings(self, settings: dict[str, bool]) -> dict[str, Any]:
-        """Update notification settings.
-
-        Args:
-            settings: Dictionary mapping setting names to enabled/disabled.
-        """
+        """Update notification settings."""
         return await self._http.update_notification_settings(settings)
 
     async def clear_all(self) -> dict[str, Any]:
