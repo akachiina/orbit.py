@@ -181,7 +181,7 @@ Aggregator resource with sub-resources: `client.users.profile`, `client.users.fr
 | `archive(conversation_id)` / `unarchive(conversation_id)` | Archive and unarchive a conversation. |
 | `delete_conversation(conversation_id) -> None` | Delete a conversation. |
 | `pin_message(conversation_id, message_id) -> None` | Pin a message. |
-| `unpin_message(conversation_id) -> None` | Unpin the pinned message. |
+| `unpin_message(conversation_id, message_id) -> None` | Unpin a pinned message (message id required by the server). |
 | `get_messages(conversation_id) -> list[Message]` | Full messages with rich data. |
 | `get_lightweight_messages(conversation_id, limit=50) -> list` | Lightweight messages. |
 | `get_starred(conversation_id) -> list[Message]` | Starred messages. |
@@ -281,13 +281,14 @@ Stories.
 | Method | Description |
 |---|---|
 | `list(refresh=True) -> list[Status]` | Status list. |
-| `create(content, *, media_type="text") -> dict` | Create a status. Types: `text`, `image`, `video`. |
+| `create(content="", *, media_type, media_url) -> dict` | Create a status. Media is required by the server; `media_type` is one of `image`, `video`, `audio`. |
 | `delete(status_id) -> None` | Delete a status. |
 | `mark_viewed(status_id) -> None` | Mark a status as viewed. |
 | `get_viewers(status_id) -> list` | Status viewers. |
-| `toggle_reaction(status_id, emoji) -> None` | React to a status. |
+| `toggle_reaction(status_id, reaction_type="like") -> None` | React to a status (sent as `reactionType`). |
+| `get_replies(comment_id) -> list` | Replies to a status comment. |
 | `get_reactions(status_id) -> list` | Status reactions. |
-| `add_comment(status_id, content) -> None` | Comment on a status. |
+| `add_comment(status_id, content) -> None` | Comment on a status (sent as `commentText`). |
 | `delete_comment(comment_id) -> None` | Delete a status comment. |
 | `get_comments(status_id) -> list` | Status comments. |
 | `report(status_id, reason) -> None` | Report a status. |
@@ -309,7 +310,7 @@ Stories.
 
 | Method | Description |
 |---|---|
-| `create(content, user_id) -> dict` | Write a testimonial for a user. |
+| `create(recipient_username, message) -> dict` | Write a testimonial for a user (resolved by username). |
 | `delete(testimonial_id) -> None` | Delete a testimonial. |
 | `get_for_user(user_id) -> list[Testimonial]` | Testimonials for a user. |
 | `get_received() -> list[Testimonial]` | Testimonials you received. |
@@ -341,11 +342,11 @@ Shared watch rooms.
 |---|---|
 | `list() -> list[Pet]` | Your pets. |
 | `get(pet_id) -> Pet` | Single pet. |
-| `create(name, pet_type) -> Pet` | Create a pet. |
+| `create(name, species) -> Pet` | Create a pet. `species` is one of `terrina`, `luninha`, `martinho`, `jupito`, `saturnito`, `solzinho`. |
 | `update(pet_id, name) -> None` | Rename a pet. |
 | `delete(pet_id) -> None` | Delete a pet. |
 | `interact(pet_id, action) -> dict` | Interact with a pet. |
-| `buy_accessory(pet_id, accessory_id) -> dict` | Buy a pet accessory. |
+| `buy_accessory(pet_id, accessory_id, price) -> dict` | Buy a pet accessory. |
 | `invite(pet_id, user_id) -> None` | Invite a caregiver. |
 | `get_invites() -> list` | Caregiver invites. |
 | `respond_invite(invite_id, accept) -> None` | Accept or reject a caregiver invite. |
@@ -422,10 +423,10 @@ E2E encryption keys.
 | Method | Description |
 |---|---|
 | `get() -> dict` | Your E2E key. |
-| `upload(key) -> dict` | Upload your key. |
+| `upload(public_key, encrypted_private_key, iv) -> dict` | Upload your E2E key bundle. |
 | `restore() -> dict` | Restore keys. |
 | `get_bulk(user_ids) -> dict` | Keys for a list of users. |
-| `upload_pair(public_key, private_key) -> dict` | Upload a key pair. |
+| `upload_pair(public_key, encrypted_private_key, iv="") -> dict` | Upload a key pair (private key must be encrypted client-side). |
 
 ### sessions
 
@@ -446,6 +447,7 @@ E2E encryption keys.
 | `get_ad_status() -> dict` | Ad availability. |
 | `claim_ad_reward() -> dict` | Claim an ad reward. |
 | `report_bug(description) -> None` | Report a bug. |
+| `get_moderation_keywords() -> dict` | Platform moderation keyword blocklist (user level). |
 
 ### auth
 

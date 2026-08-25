@@ -55,7 +55,7 @@ An unofficial async Python wrapper for the [Orbit](https://redeorbit.com) social
 
 - **Async everything** - built on `aiohttp`, no blocking calls
 - **Ed25519 request signing** - reimplementation of the signature the app uses, discovered through reverse engineering
-- **22 resources, 200+ endpoints** - posts, chat, communities, shorts, store, admin, and more
+- **22 resources, 270+ endpoints** - posts, chat, communities, shorts, store, admin, and more; every route verified against the live API
 - **Real-time events** - WebSocket support with a discord.py style event system
 - **Firebase Auth integration** - email/password registration and Firebase ID token login
 - **16 typed models** - dataclasses with `from_data()` parsing
@@ -67,8 +67,6 @@ pip install git+https://github.com/akachiina/orbit.py.git
 ```
 
 Dependencies (`aiohttp` and `cryptography`) are installed automatically.
-
-#wa
 
 ```python
 import asyncio
@@ -191,11 +189,19 @@ short = await client.shorts.create("clip.mp4", caption="my first vap")
 
 ### Status (Stories)
 
+The API rejects text-only statuses, media is always required:
+
 ```python
-status = await client.status.create("Good morning!", media_type="text")
+media = await client.media.upload("photo.jpg", media_type="image")
+status = await client.status.create(
+    "Good morning!",
+    media_type="image",
+    media_url=media["publicUrl"],
+)
 
 statuses = await client.status.list()
 await client.status.mark_viewed(status_id)
+await client.status.toggle_reaction(status_id)
 ```
 
 ### Chats and Messages
@@ -216,12 +222,14 @@ for msg in messages:
 ### Media Upload
 
 ```python
-media = await client.media.upload("photo.jpg", media_type="post")
-await client.media.wait_for_processing(media["uuid"])
-
-# or use a typed upload
-result = await client.media.upload_image("photo.jpg")
+media = await client.media.upload("photo.jpg", media_type="image")
+print(media["publicUrl"])  # CDN url used by posts, statuses, etc.
 ```
+
+`media_type` accepts an `UploadType` member or a string (`image`,
+`video`, `audio`, `short`, `frame`, `document`, `community-image`,
+`cinema-cover`, `wiki-image`). The server validates file magic bytes,
+so the extension must match the real content.
 
 ### Friends and Profile
 
@@ -251,9 +259,11 @@ items = await client.store.get_items()
 await client.store.buy(item_id)
 
 pets = await client.pets.list()
-await client.pets.create("Rex", "dog")
+await client.pets.create("Rex", "terrinha")  # species: terrinha, luninha,
+                                             # martinho, jupito, saturnito,
+                                             # solzinho
 
-await client.testimonials.create("Great friend!", user_id)
+await client.testimonials.create("salada", "Great friend!")  # by username
 ```
 
 ### Match
